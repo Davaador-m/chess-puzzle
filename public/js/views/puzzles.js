@@ -1,13 +1,15 @@
-import { html, useEffect, useSignal, useState } from '../lib.js';
+import { html, useEffect, useMemo, useSignal, useState } from '../lib.js';
 import { countPuzzles, puzzleIndex } from '../core/puzzles.js';
 import { isLocal } from '../core/store.js';
 import { library, loadLibrary, plain } from '../core/openings.js';
 import { THEME_GROUPS, tellingThemes, themeHint, themeName } from '../core/themes.js';
 import { GameTree, pathTo } from '../core/tree.js';
 import { analysis } from '../state/analysis.js';
+import { coach } from '../state/coach.js';
 import { RUSH_STRIKES, puzzles } from '../state/puzzles.js';
 import { go } from '../state/router.js';
 import { arrow, badge, ring } from '../ui/board.js';
+import { LEAK_NAMES, against, dayOf, describe } from '../ui/coachText.js';
 import { EnginePanel, RatingChart, engineArrows, useLiveEval } from '../ui/engine.js';
 import { Button, Icon, Modal, Notice, Segmented, Switch, count, useKeys } from '../ui/parts.js';
 import { BoardColumn, Navigator } from '../ui/stage.js';
@@ -57,18 +59,18 @@ export function PuzzlesView() {
         bar=${done && engineOn.value ? { score: live.score } : undefined}
         top=${puzzle && phase !== 'loading' && html`<div class="player"><span class=${`dot ${solver}`}></span><span class="name">${cap(solver)} to play</span></div>${run && !run.over && puzzles.mode.value === 'rush' && html`<${RushClock} />`}`}
         bottom=${html`<${Navigator} on=${nav} atStart=${!done || !node.parent} atEnd=${!done || !node.children.length}><span class="grow"></span>
-          ${done && html`<${Button} icon="analysis" title="Open on the analysis board" onClick=${() => analyse(puzzle)}><span class="wide">Analysis board</span></${Button}>`}</${Navigator}>`}
+          ${done && html`<${Button} icon="analysis" title="Open on the analysis board" onClick=${() => (puzzle.own ? coach.open(puzzle.own.game, puzzle.own.decision.ply) : analyse(puzzle))}><span class="wide">Analysis board</span></${Button}>`}</${Navigator}>`}
       />
       <aside class="panel side">
         <div class="section tight" style="border: 0; padding-top: 14px">
-          <${Segmented} label="Mode" value=${puzzles.mode.value === 'missed' ? 'training' : puzzles.mode.value} onChange=${(m) => puzzles.setMode(m)} options=${[['training', 'Training'], ['streak', 'Streak'], ['rush', 'Rush']]} />
+          <${Segmented} label="Mode" value=${['missed', 'own'].includes(puzzles.mode.value) ? 'training' : puzzles.mode.value} onChange=${(m) => puzzles.setMode(m)} options=${[['training', 'Training'], ['streak', 'Streak'], ['rush', 'Rush']]} />
         </div>
         <div class="scroll">
-          ${!puzzles.profile.value.rating ? html`<${Placement} />` : html`
+          ${!puzzles.profile.value.rating && puzzles.mode.value !== 'own' ? html`<${Placement} />` : html`
             ${run ? html`<${RunPanel} run=${run} phase=${phase} solver=${solver} />` : html`<${Status} phase=${phase} solver=${solver} puzzle=${puzzle} attempt=${attempt} onNext=${next} />`}
             ${done && html`<div style="border-top: 1px solid var(--line)"><${EnginePanel} node=${node} live=${live} enabled=${engineOn.value} onToggle=${(on) => (engineOn.value = on)} onPlayLine=${(ucis) => { for (const u of ucis) puzzles.move(u); }} /></div>`}
             ${!run && html`<${Practice} onChoose=${() => setChoosing(true)} />`}
-            <${Progress} />`}
+            ${puzzles.mode.value !== 'own' && html`<${Progress} />`}`}
         </div>
       </aside>
       ${choosing && html`<${ThemePicker} onClose=${() => setChoosing(false)} />`}
@@ -96,13 +98,20 @@ function Placement() {
 
 function Status({ phase, solver, puzzle, attempt, onNext }) {
   const missedMode = puzzles.mode.value === 'missed';
+  const ownMode = puzzles.mode.value === 'own';
   if (phase === 'loading' || phase === 'idle') return html`<div class="section" style="border: 0; min-height: 150px"><p class="muted">Finding a puzzle…</p></div>`;
   if (phase === 'error') return html`<div class="section stack" style="border: 0"><${Notice} kind="bad" icon="close" title="Puzzles could not be loaded">${puzzles.error} ${isLocal ? 'Check that the server window is still open.' : 'Check your internet connection.'}</${Notice}><${Button} onClick=${onNext}>Try again</${Button}></div>`;
+  if (phase === 'empty' && ownMode) {
+    return html`<div class="section stack" style="border: 0">
+      <${Notice} kind="good" icon="check" title="Nothing left for now">Positions you solved come back in a few days, so they stick. New ones come from your next games.</${Notice}>
+      <${Button} kind="primary" onClick=${() => go('coach')}>Back to the coach</${Button}></div>`;
+  }
   if (phase === 'empty') {
     return html`<div class="section stack" style="border: 0">
       <${Notice} icon="check" title=${missedMode ? 'Nothing left to retry' : 'You have solved them all'}>${missedMode ? 'Puzzles you miss are collected here.' : 'There are no more new puzzles for this choice.'}</${Notice}>
       <${Button} kind="primary" onClick=${() => puzzles.setFilter({ theme: '', opening: '' })}>Back to all puzzles</${Button}></div>`;
   }
+  if (puzzle.own) return html`<${OwnStatus} phase=${phase} moment=${puzzle.own} attempt=${attempt} onNext=${onNext} />`;
   if (phase === 'done') {
     const good = !attempt.failed;
     const title = attempt.shown ? 'Here is the solution' : attempt.failed ? 'Solved after a mistake' : attempt.hinted ? 'Solved with a hint' : 'Correct';
@@ -126,6 +135,36 @@ function Status({ phase, solver, puzzle, attempt, onNext }) {
     <div class="section stack" style="border: 0">
       <${Notice} kind=${wrong ? 'bad' : attempt.hint ? 'tip' : ''} icon=${wrong ? 'close' : attempt.hint ? 'hint' : 'target'} title=${wrong ? 'Not that one' : `Find the best move for ${cap(solver)}`}>
         ${wrong ? 'Try again, or look at the solution.' : attempt.hint === 1 ? 'Move the marked piece.' : attempt.hint === 2 ? 'Play the move the arrow shows.' : puzzles.filter.value.theme && !missedMode ? `${themeName(puzzles.filter.value.theme)}: ${themeHint(puzzles.filter.value.theme).toLowerCase()}.` : 'There is only one good answer.'}
+      </${Notice}>
+      <div class="row">
+        <${Button} icon="hint" disabled=${phase !== 'solve' || attempt.hint === 2} onClick=${() => puzzles.hint()} title="H">${attempt.hint ? 'Show the move' : 'Hint'}</${Button}>
+        <${Button} icon="eye" disabled=${phase !== 'solve'} onClick=${() => puzzles.showSolution()}>Solution</${Button}>
+      </div>
+    </div>`;
+}
+
+/** The same for a position from one of the player's own games. */
+function OwnStatus({ phase, moment, attempt, onNext }) {
+  const slip = describe(moment);
+  if (phase === 'done') {
+    const good = !attempt.failed;
+    const title = attempt.shown ? `Better was ${slip.best}` : attempt.failed ? 'Solved after a mistake' : attempt.hinted ? 'Solved with a hint' : attempt.other ? 'That works too' : 'Correct';
+    return html`
+      <div class="section stack" style="border: 0">
+        <${Notice} kind=${good ? 'good' : attempt.shown ? '' : 'bad'} icon=${good ? 'check' : 'info'} title=${title}>
+          ${attempt.other ? `The engine's first choice was ${slip.best}. ` : ''}In the game: ${slip.long[0].toLowerCase()}${slip.long.slice(1)}</${Notice}>
+        <div class="row wrap">
+          <${Button} kind="primary big" onClick=${onNext} title="Space">Next position</${Button}>
+          <${Button} icon="again" onClick=${() => puzzles.retry()}>Try again</${Button}>
+        </div>
+      </div>`;
+  }
+  const wrong = phase === 'wrong' || (attempt.failed && phase === 'solve');
+  const title = phase === 'checking' ? 'Checking your move…' : wrong ? 'There is something better' : 'Find a better move';
+  return html`
+    <div class="section stack" style="border: 0">
+      <${Notice} kind=${wrong ? 'bad' : attempt.hint ? 'tip' : ''} icon=${wrong ? 'close' : attempt.hint ? 'hint' : 'target'} title=${title}>
+        ${attempt.hint === 1 ? 'Move the marked piece.' : attempt.hint === 2 ? 'Play the move the arrow shows.' : wrong ? 'Try again, or look at the solution.' : `From your game against ${against(moment.game)}${dayOf(moment.game) ? `, ${dayOf(moment.game)}` : ''}. Here you played ${slip.number} ${slip.played}.`}
       </${Notice}>
       <div class="row">
         <${Button} icon="hint" disabled=${phase !== 'solve' || attempt.hint === 2} onClick=${() => puzzles.hint()} title="H">${attempt.hint ? 'Show the move' : 'Hint'}</${Button}>
@@ -162,6 +201,14 @@ function Practice({ onChoose }) {
   const f = puzzles.filter.value;
   const missed = puzzles.missed.value.length;
   const inMissed = puzzles.mode.value === 'missed';
+  const inOwn = puzzles.mode.value === 'own';
+  coach.games.value;
+  coach.practice.value;
+  // Reading many games takes a moment, so the first time it is done in small steps.
+  const ready = inOwn || coach.report.value !== undefined;
+  useEffect(() => void (ready || coach.refresh().catch(() => {})), []);
+  const own = useMemo(() => (ready ? coach.moments(inOwn ? puzzles.own.value : {}).length : 0), [ready, coach.games.value, coach.practice.value, inOwn, puzzles.own.value]);
+  if (inOwn) return html`<${OwnPractice} left=${own} />`;
   puzzleIndex.value;
   const label = inMissed ? 'Puzzles you missed' : f.opening ? f.opening : f.theme ? themeName(f.theme) : 'All themes';
   const n = inMissed ? missed : countPuzzles(f);
@@ -177,6 +224,17 @@ function Practice({ onChoose }) {
         <${Switch} checked=${f.auto} onChange=${(auto) => (puzzles.filter.value = { ...f, auto })}>Go straight to the next puzzle</${Switch}>
         ${missed > 0 && !inMissed && html`<button type="button" class="link" onClick=${() => puzzles.setMode('missed')}>Retry ${missed} missed</button>`}
       </div>
+      ${own > 0 && !inMissed && html`<button type="button" class="link" style="justify-self: start" onClick=${() => puzzles.practiseOwn()}>${own === 1 ? 'One position' : `${own} positions`} from your own games</button>`}
+    </div>`;
+}
+
+function OwnPractice({ left }) {
+  const { leak, game } = puzzles.own.value;
+  return html`
+    <div class="section row between">
+      <div class="grow"><h2 class="truncate">${game ? 'From your last game' : 'From your own games'}</h2>
+        <span class="small muted">${leak ? `${LEAK_NAMES[leak][0]}. ` : ''}${left === 1 ? 'One position' : `${left} positions`} to try</span></div>
+      <${Button} kind="quiet" icon="close" label="Back to all puzzles" onClick=${() => puzzles.setFilter({ theme: '', opening: '' })} />
     </div>`;
 }
 

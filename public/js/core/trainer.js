@@ -18,18 +18,14 @@ export const movesFor = (opening, side) =>
 
 export const canTest = (opening, side) => movesFor(opening, side) >= 2;
 
-export function recordLine(opening, side, clean, now = Date.now()) {
-  const before = masteryOf(opening.id, side) ?? { level: 0, seen: 0, clean: 0 };
+/** Something known comes back later and later; a miss brings it back soon. */
+export function nextReview(before = { level: 0, seen: 0, clean: 0 }, clean, now = Date.now()) {
   const level = clean ? Math.min(MAX_LEVEL, before.level + 1) : Math.max(0, before.level - 2);
-  patch(mastery, {
-    [keyFor(opening.id, side)]: {
-      level,
-      seen: before.seen + 1,
-      clean: before.clean + (clean ? 1 : 0),
-      last: now,
-      due: now + INTERVALS[level] * DAY,
-    },
-  });
+  return { level, seen: before.seen + 1, clean: before.clean + (clean ? 1 : 0), last: now, due: now + INTERVALS[level] * DAY };
+}
+
+export function recordLine(opening, side, clean, now = Date.now()) {
+  patch(mastery, { [keyFor(opening.id, side)]: nextReview(masteryOf(opening.id, side), clean, now) });
 }
 
 /**

@@ -1,10 +1,13 @@
 import { html, useEffect, useState } from '../lib.js';
 import { LEVELS, levelOf } from '../core/bots.js';
 import { material } from '../core/chess.js';
+import { momentsOf } from '../core/coach.js';
 import { lineText, loadLibrary, openingOf, searchOpenings } from '../core/openings.js';
 import { GameTree } from '../core/tree.js';
 import { analysis } from '../state/analysis.js';
+import { coach } from '../state/coach.js';
 import { CLOCKS, play } from '../state/play.js';
+import { puzzles } from '../state/puzzles.js';
 import { go } from '../state/router.js';
 import { arrow } from '../ui/board.js';
 import { useLiveEval } from '../ui/engine.js';
@@ -150,6 +153,17 @@ function openGame(g, review = false) {
   go('analysis');
 }
 
+/** What the coach has found in the game that has just ended. */
+function CoachLine({ id }) {
+  const game = coach.games.value.find((g) => g.id === id);
+  coach.practice.value;
+  if (!game) return null;
+  if (!game.study) return html`<p class="small muted">${coach.work.value?.failed ? 'The coach could not study this game.' : 'The coach is studying this game…'}</p>`;
+  const slips = momentsOf(coach.factsOf(game)).length;
+  const left = coach.moments({ game: id }).length;
+  return html`<p class="small">${!slips ? 'The coach found no big slips. Well played.' : html`The coach found ${slips === 1 ? 'one position' : `${slips} positions`} where you had something better. ${left > 0 && html`<button type="button" class="link" onClick=${() => { puzzles.practiseOwn({ game: id }); go('puzzles'); }}>${slips === 1 ? 'Find the move' : 'Find the moves'}</button>`}`}</p>`;
+}
+
 // ------------------------------------------------------------- during a game
 
 function GamePanel({ nav, node }) {
@@ -178,6 +192,7 @@ function GamePanel({ nav, node }) {
             <${Button} icon="again" onClick=${() => play.rematch()}>Rematch</${Button}>
             <${Button} icon="plus" onClick=${() => play.openSetup()}>New game</${Button}>
           </div>
+          <${CoachLine} id=${String(game.id)} />
         </div>`}
       <div class="section tight"><${Navigator} on=${nav} atStart=${!node.parent} atEnd=${!node.children.length} /></div>
       <${ScoreSheet} tree=${tree} current=${node} onSelect=${(n) => play.select(n)} result=${over ? tree.headers.Result?.replace('1/2-1/2', '½–½').replace('-', '–') : undefined} empty=${game.you === 'black' && !tree.mainline().length ? 'The computer moves first.' : 'Make the first move on the board.'} />

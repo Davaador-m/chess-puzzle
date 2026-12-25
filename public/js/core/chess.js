@@ -110,7 +110,7 @@ export function gameEnd(pos, keys = []) {
   return undefined;
 }
 
-const VALUE = { pawn: 1, knight: 3, bishop: 3, rook: 5, queen: 9, king: 0 };
+export const VALUE = { pawn: 1, knight: 3, bishop: 3, rook: 5, queen: 9, king: 0 };
 const START_COUNT = { queen: 1, rook: 2, bishop: 2, knight: 2, pawn: 8 };
 
 /** Captured pieces per side and who is ahead in material. */

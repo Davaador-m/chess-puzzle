@@ -206,8 +206,8 @@ export function EvalGraph({ nodes, start, current, onSelect, judged }) {
     </div>`;
 }
 
-/** Rating over the last puzzles: one line, so the heading names it and no legend is needed. */
-export function RatingChart({ values }) {
+/** Rating over time: one line, so the heading names it and no legend is needed. */
+export function RatingChart({ values, unit = 'puzzles', every = 1 }) {
   const box = useRef();
   const width = useWidth(box);
   const [hover, setHover] = useState();
@@ -225,7 +225,7 @@ export function RatingChart({ values }) {
   };
   const last = values.length - 1;
   return html`
-    <div class="chart-box" ref=${box} onPointerMove=${(e) => setHover(pick(e))} onPointerLeave=${() => setHover(undefined)} role="img" aria-label=${`Rating over the last ${values.length} puzzles, from ${values[0]} to ${values[last]}`}>
+    <div class="chart-box" ref=${box} onPointerMove=${(e) => setHover(pick(e))} onPointerLeave=${() => setHover(undefined)} role="img" aria-label=${`Rating over the last ${values.length * every} ${unit}, from ${values[0]} to ${values[last]}`}>
       ${width > 0 && html`
         <svg class="chart" viewBox=${`0 0 ${width} ${H}`} height=${H}>
           ${[...new Set(ticks)].map((t) => html`<g key=${t}><line x1=${pad.left} x2=${width - pad.right} y1=${y(t)} y2=${y(t)} stroke="var(--line)" /><text x=${pad.left - 8} y=${y(t) + 4} text-anchor="end" font-size="12" fill="var(--ink-2)" class="num">${t}</text></g>`)}
@@ -233,6 +233,6 @@ export function RatingChart({ values }) {
           ${hover !== undefined && html`<line x1=${x(hover)} x2=${x(hover)} y1=${pad.top} y2=${H - pad.bottom} stroke="var(--line-strong)" />`}
           <circle cx=${x(hover ?? last)} cy=${y(values[hover ?? last])} r="4.500" fill="var(--glaze)" stroke="var(--surface)" stroke-width="2" />
         </svg>`}
-      ${hover !== undefined && html`<div class="chart-tip" style=${{ left: `${Math.max(50, Math.min(width - 50, x(hover)))}px`, top: `${H}px` }}><b>${values[hover]}</b> ${hover === last ? 'now' : `${last - hover} puzzles ago`}</div>`}
+      ${hover !== undefined && html`<div class="chart-tip" style=${{ left: `${Math.max(50, Math.min(width - 50, x(hover)))}px`, top: `${H}px` }}><b>${values[hover]}</b> ${hover === last ? 'now' : `${(last - hover) * every} ${unit} ago`}</div>`}
     </div>`;
 }

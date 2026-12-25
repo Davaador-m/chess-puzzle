@@ -124,16 +124,17 @@ function Promotion({ uci, color, orientation, onPick, onCancel }) {
 }
 
 /** A small board that only shows a position. */
-export function MiniBoard({ fen, orientation = 'white', lastUci }) {
+export function MiniBoard({ fen, orientation = 'white', lastUci, shapes }) {
   const el = useRef();
   const cg = useRef();
   useLayoutEffect(() => {
-    cg.current = Chessground(el.current, { viewOnly: true, coordinates: false, animation: { enabled: false }, drawable: { enabled: false, visible: false }, fen, orientation });
+    cg.current = Chessground(el.current, { viewOnly: true, coordinates: false, animation: { enabled: false }, drawable: { enabled: false, visible: Boolean(shapes), brushes: BRUSHES }, fen, orientation });
     return () => cg.current.destroy();
   }, []);
   useLayoutEffect(() => {
     cg.current.set({ fen, orientation, lastMove: lastUci ? [lastUci.slice(0, 2), lastUci.slice(2, 4)] : undefined });
   }, [fen, orientation, lastUci]);
+  useEffect(() => void (shapes && cg.current.setAutoShapes(shapes)), [fen, JSON.stringify(shapes)]);
   return html`<div class="mini"><div class="cg-wrap" ref=${el}></div></div>`;
 }
 

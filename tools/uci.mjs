@@ -22,6 +22,7 @@ export async function startEngine(name, options = {}) {
   });
 
   const engine = {
+    pid: child.pid,
     send: (text) => child.stdin.write(`${text}\n`),
     /** Sends commands and resolves with the first line that starts with `prefix`. */
     ask: (text, prefix, each) =>

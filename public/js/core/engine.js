@@ -19,14 +19,14 @@ const FILES = {
 export const canUseThreads = () => globalThis.crossOriginIsolated === true && typeof SharedArrayBuffer === 'function';
 
 /** The website leaves out the full engine: every visitor would have to download 99 MB. */
-const available = (flavor) => (!canUseThreads() ? 'single' : isLocal ? flavor : 'lite');
+const available = (flavor) => (!canUseThreads() || flavor === 'single' ? 'single' : isLocal ? flavor : 'lite');
 
 export function defaultThreads() {
   return Math.max(1, Math.min(8, Math.floor((navigator.hardwareConcurrency || 2) / 2)));
 }
 
 export class Engine {
-  /** @param {'full'|'lite'} flavor */
+  /** @param {'full'|'lite'|'single'} flavor */
   constructor(flavor) {
     this.flavor = available(flavor);
     this.info = FILES[this.flavor];
@@ -275,6 +275,9 @@ export function analysisEngine() {
 
 /** A separate, light engine that plays as the opponent. */
 export const opponentEngine = (flavor = 'lite') => shared(`opponent-${flavor}`, flavor);
+
+/** Small engines with one thread each, for studying games in the background. */
+export const coachEngine = (number) => shared(`coach-${number}`, 'single');
 
 function shared(key, flavor) {
   if (engines.get(key)?.status.peek() === 'failed') engines.delete(key);

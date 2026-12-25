@@ -3,6 +3,7 @@ import { settings } from './core/store.js';
 import { page } from './state/router.js';
 import { Icon, Toasts } from './ui/parts.js';
 import { AnalysisView } from './views/analysis.js';
+import { CoachView } from './views/coach.js';
 import { OpeningsView } from './views/openings.js';
 import { PlayView } from './views/play.js';
 import { PuzzlesView } from './views/puzzles.js';
@@ -13,6 +14,7 @@ const PAGES = [
   ['puzzles', 'Puzzles', PuzzlesView],
   ['openings', 'Openings', OpeningsView],
   ['analysis', 'Analysis', AnalysisView],
+  ['coach', 'Coach', CoachView],
 ];
 
 const systemDark = matchMedia('(prefers-color-scheme: dark)');

@@ -20,9 +20,16 @@ function read(key, fallback) {
 /** A signal that remembers its value between visits. Objects are merged over the default. */
 export function persistent(key, fallback) {
   known.add(key);
-  const saved = read(key, fallback);
   const plain = (v) => v && typeof v === 'object' && !Array.isArray(v);
-  const state = signal(plain(fallback) && plain(saved) ? { ...fallback, ...saved } : saved);
+  const load = () => {
+    const saved = read(key, fallback);
+    return plain(fallback) && plain(saved) ? { ...fallback, ...saved } : saved;
+  };
+  const state = signal(load());
+  // Follow changes made in another tab, erasing included, so that the older tab does not write over them.
+  globalThis.addEventListener?.('storage', (e) => {
+    if (e.key === PREFIX + key) state.value = load();
+  });
   let first = true;
   effect(() => {
     const value = state.value;

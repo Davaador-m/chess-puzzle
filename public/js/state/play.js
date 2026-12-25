@@ -10,6 +10,7 @@ import { patch, persistent, settings } from '../core/store.js';
 import { GameTree, keysTo, pathTo, rootOf } from '../core/tree.js';
 import { requestFor } from '../ui/engine.js';
 import { toast } from '../ui/parts.js';
+import { coach } from './coach.js';
 
 export const CLOCKS = [
   ['none', 'No clock'],
@@ -21,6 +22,7 @@ export const CLOCKS = [
   ['30+20', '30 minutes + 20 seconds a move'],
 ];
 const HISTORY_SIZE = 100;
+const COACH_PLIES = 10; // shorter games show nothing
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const parseClock = (text) => {
   if (text === 'none') return undefined;
@@ -36,7 +38,11 @@ class Play {
   setupOpen = signal(true);
   tree = signal(new GameTree());
   node = signal(this.tree.value.root);
-  /** { id, opponent, level, you: 'white'|'black'|'both', clock, startPly, result } */
+  /**
+   * { id, opponent, level, you: 'white'|'black'|'both', clock, startPly, result, log }
+   * log: what the coach wants to know besides the moves, by the number of moves before it:
+   *   times (seconds), undone (first tries that were taken back), helped (played after a hint)
+   */
   game = signal(undefined);
   orientation = signal('white');
   thinking = signal(false);
@@ -45,10 +51,12 @@ class Play {
   clocks = signal(undefined);
   #saved = persistent('play.current', {});
   #turnStarted = 0;
+  #yourTurnSince = 0;
 
   constructor() {
     this.#restore();
     setInterval(() => this.#tick(), 100);
+    coach.adopt(this.history.peek());
     effect(() => {
       this.node.value; // a hint is only good for the position it was asked in
       this.hint.value = undefined;
@@ -110,7 +118,7 @@ class Play {
     batch(() => {
       this.tree.value = tree;
       this.node.value = node;
-      this.game.value = { id: Date.now(), opponent: s.opponent, level: s.level, you, clock, clockName: s.clock, startPly: node.ply, result: undefined };
+      this.game.value = { id: Date.now(), opponent: s.opponent, level: s.level, you, clock, clockName: s.clock, startPly: node.ply, result: undefined, log: { times: {}, undone: {}, helped: [] } };
       this.orientation.value = you === 'black' ? 'black' : 'white';
       this.clocks.value = clock ? { white: clock.initial, black: clock.initial, running: undefined } : undefined;
       this.setupOpen.value = false;
@@ -138,6 +146,7 @@ class Play {
     const at = this.last;
     if (!g || g.result || this.node.peek() !== at) return;
     if (g.you !== 'both' && at.pos.turn !== g.you) return;
+    if (g.log) g.log.times[at.ply - rootOf(at).ply] ??= Math.round((performance.now() - this.#yourTurnSince) / 100) / 10;
     this.#apply(uci);
   }
 
@@ -164,6 +173,7 @@ class Play {
     if (end) return this.#finish(end);
     if (at.ply > g.startPly) this.#startClock(at.pos.turn);
     if (g.opponent === 'computer' && at.pos.turn !== g.you) this.#computerMove();
+    else this.#yourTurnSince = performance.now();
     return undefined;
   }
 
@@ -217,17 +227,32 @@ class Play {
     const plies = g.you === 'both' || this.last.pos.turn !== g.you ? 1 : 2;
     this.#cancelThinking();
     let node = this.last;
-    for (let i = 0; i < plies; i++) node = this.tree.peek().remove(node);
+    for (let i = 0; i < plies; i++) {
+      const { uci } = node;
+      node = this.tree.peek().remove(node);
+      if (g.log && node.pos.turn === g.you) this.#noteUndone(g.log, node.ply - rootOf(node).ply, uci);
+    }
     this.node.value = node;
+    this.#yourTurnSince = performance.now();
     if (this.clocks.peek()) this.#startClock(node.pos.turn);
     if (g.you === 'both' && this.setup.peek().rotate) this.orientation.value = node.pos.turn;
     this.#save();
   }
 
+  /** Keeps the first try in this position, and forgets what came after it. */
+  #noteUndone(log, ply, uci) {
+    for (const part of [log.times, log.undone]) for (const later in part) if (later > ply) delete part[later];
+    log.helped = log.helped.filter((p) => p <= ply);
+    log.undone[ply] ??= uci;
+  }
+
   async askHint() {
     const at = this.last;
+    const { log } = this.game.peek();
     this.node.value = at;
     this.hint.value = { waiting: true };
+    const ply = at.ply - rootOf(at).ply;
+    if (log && !(ply in log.undone) && !log.helped.includes(ply)) log.helped.push(ply); // a try made before still counts
     const result = await analysisEngine().search(requestFor(at, { lines: 1, limit: { movetime: 900 } }));
     if (this.node.peek() === at && this.hint.peek()?.waiting) this.hint.value = result.best ? { uci: result.best } : undefined;
   }
@@ -274,6 +299,22 @@ class Play {
     this.#save();
     const entry = { id: g.id, date: today.toISOString(), ...names, you: g.you, level: g.level, winner: end.winner, reason: end.reason, plies: this.last.ply - g.startPly, opening: openingOf(this.last)?.name, pgn: tree.toPgn() };
     if (entry.plies >= 2) this.history.value = [entry, ...this.history.peek().filter((h) => h.id !== g.id)].slice(0, HISTORY_SIZE);
+    if (g.opponent === 'computer' && entry.plies >= COACH_PLIES) coach.add([this.#recordFor(entry)]);
+  }
+
+  /** The game as the coach keeps it, see core/games.js. */
+  #recordFor({ id, date, winner, opening }) {
+    const { you, level, startPly, log } = this.game.peek();
+    const { root } = this.tree.peek();
+    const filled = (o) => (Object.keys(o ?? {}).length ? o : undefined);
+    return {
+      id: String(id), at: date, site: 'app', you, level, opening,
+      result: !winner ? 0.5 : winner === you ? 1 : 0,
+      fen: root.fen === INITIAL_FEN ? undefined : root.fen,
+      from: startPly - root.ply,
+      moves: this.tree.peek().mainline().map((n) => n.uci).join(' '),
+      times: filled(log?.times), undone: filled(log?.undone), helped: filled(log?.helped),
+    };
   }
 
   nameOf(color) {
@@ -369,6 +410,7 @@ class Play {
 
   removeFromHistory(id) {
     this.history.value = this.history.peek().filter((h) => h.id !== id);
+    coach.remove(id);
   }
 
   setOption(changes) {

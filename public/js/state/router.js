@@ -1,6 +1,6 @@
 import { signal } from '../lib.js';
 
-export const PAGES = ['play', 'puzzles', 'openings', 'analysis'];
+export const PAGES = ['play', 'puzzles', 'openings', 'analysis', 'coach'];
 const read = () => {
   const page = location.hash.replace(/^#\/?/, '').split('/')[0];
   return PAGES.includes(page) ? page : 'play';

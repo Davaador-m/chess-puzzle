@@ -505,6 +505,64 @@ button.tag:hover { border-color: var(--glaze); color: var(--glaze); }
 .chart-tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--ground); border-radius: 6px; padding: 5px 9px; font-size: 12.5px; line-height: 1.35; white-space: nowrap; z-index: 5; translate: -50% 0; }
 .chart-tip b { font-size: 14px; font-variant-numeric: tabular-nums; }
 
+/* ------------------------------------------------------------------ coach */
+
+.page { height: 100dvh; padding: 18px clamp(14px, 2.4vw, 34px) 40px; }
+.page-grid { display: grid; grid-template-columns: minmax(0, 1fr) 348px; gap: 16px; max-width: 1240px; margin-inline: auto; align-items: start; }
+.page-grid > aside { position: sticky; top: 0; }
+.page-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.page p { text-wrap: pretty; }
+.page .table .link { text-align: left; }
+.page progress { display: block; width: 100%; margin-block: 6px 4px; accent-color: var(--glaze); }
+
+.level-card { display: grid; grid-template-columns: minmax(210px, 0.8fr) minmax(0, 1.2fr); }
+.level-now { padding: 14px 16px 16px; display: grid; align-content: start; gap: 2px; }
+.level-now h2 { font: 550 15px/1.4 var(--text); color: var(--ink-2); }
+.level-number { font: 600 52px/1.1 var(--display); }
+.level-trend { padding: 14px 16px 12px; border-left: 1px solid var(--line); display: grid; align-content: center; gap: 6px; }
+
+.leaks { display: grid; gap: 10px; }
+.leak { display: grid; grid-template-columns: minmax(150px, 262px) minmax(80px, 1fr) 62px; gap: 14px; align-items: center; }
+.leak .what > *, .leak .value > * { display: block; line-height: 1.3; }
+.leak .value { text-align: right; }
+.leak .value b { font: 600 18px/1.2 var(--display); }
+.leak .track { position: relative; height: 16px; border-left: 1px solid var(--line-strong); }
+.leaks .fill { background: var(--glaze); border-radius: 0 4px 4px 0; }
+.leak .track .fill { position: absolute; inset: 1px auto 1px 0; min-width: 2px; }
+.leaks .usual { background: var(--ink); box-shadow: 0 0 0 2px var(--surface); border-radius: 1px; }
+.leak .track .usual { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; }
+.leak-legend { display: flex; gap: 18px; color: var(--ink-2); }
+.leak-legend span { display: inline-flex; align-items: center; gap: 7px; }
+.leak-legend i { display: block; }
+.leak-legend i.fill { width: 18px; height: 11px; }
+.leak-legend i.usual { width: 2px; height: 15px; }
+
+.spot { display: grid; grid-template-columns: minmax(220px, 1fr) auto; gap: 18px; align-items: start; padding-block: 14px 16px !important; }
+.spot h3 { font-size: 16px; }
+.spot .btn { justify-self: start; margin-top: 4px; }
+.examples { display: grid; grid-template-columns: repeat(3, 142px); gap: 12px; }
+.example { border: 0; background: none; padding: 0; text-align: left; display: grid; gap: 5px; align-content: start; font-size: 13px; line-height: 1.3; }
+.example .mini { border-radius: 5px; overflow: hidden; pointer-events: none; }
+.example:hover span { color: var(--glaze); }
+.finding { display: flex; gap: 11px; align-items: flex-start; }
+.finding .icon, .rule .icon { width: 22px; height: 22px; margin-top: 1px; color: var(--ink-2); }
+.finding.good .icon { color: var(--leaf); }
+.rule { display: flex; gap: 11px; align-items: flex-start; background: var(--saffron-soft); }
+
+.task { display: flex; align-items: center; gap: 11px; padding: 9px 14px 9px 16px; border-top: 1px solid var(--line); }
+.task .tile { width: 30px; height: 30px; flex: none; }
+.task .grow > * { display: block; line-height: 1.3; }
+.lib-item.game { grid-template-columns: 38px minmax(0, 1fr) auto; padding: 5px 6px 5px 16px; }
+.lib-item.game > button:not(.btn) { all: unset; cursor: pointer; min-width: 0; }
+.lib-item.game > button:not(.btn):focus-visible { outline: 2px solid var(--glaze); outline-offset: 2px; }
+.lib-item.game span { display: block; }
+
+.welcome { max-width: 760px; margin: 6vh auto 0; gap: 22px; }
+.welcome h1 { font-size: 30px; }
+.welcome > p { font-size: 17px; max-width: 62ch; }
+.welcome-parts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 22px; }
+.welcome-parts .icon { width: 28px; height: 28px; color: var(--glaze); margin-bottom: 8px; }
+
 /* ------------------------------------------------------------ small screens */
 
 @media (max-width: 1240px) {
@@ -543,6 +601,28 @@ button.tag:hover { border-color: var(--glaze); color: var(--glaze); }
   .stage.with-contents > .contents { display: none; }
   .stage.with-contents.show-contents > .contents { display: flex; }
   .bar-slot { padding-right: 5px; }
+  .page { height: 100%; padding: 12px 10px 24px; }
+}
+@media (max-width: 1080px) {
+  /* One column, with the plan right after the level. */
+  .page-grid { grid-template-columns: minmax(0, 1fr); max-width: 760px; }
+  .page-grid > * { display: contents; }
+  .page-grid section { order: 2; }
+  .page-grid .level-card { order: 0; }
+  .page-grid .plan { order: 1; }
+  .page-grid .games { order: 3; }
+}
+@media (max-width: 1380px) and (min-width: 1081px), (max-width: 760px) {
+  .spot { grid-template-columns: minmax(0, 1fr); }
+  .examples { grid-template-columns: repeat(3, minmax(0, 168px)); }
+}
+@media (max-width: 560px) {
+  .level-card { grid-template-columns: minmax(0, 1fr); }
+  .level-trend { border-left: 0; border-top: 1px solid var(--line); }
+  .leak { grid-template-columns: minmax(0, 1fr) 62px; row-gap: 5px; }
+  .leak .track { grid-column: 1 / -1; grid-row: 2; }
+  .page-head { flex-wrap: wrap; }
+  .table .wide-only { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

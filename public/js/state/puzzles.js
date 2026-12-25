@@ -1,18 +1,31 @@
 // The puzzle trainer: picks puzzles, checks moves, keeps score.
 import { batch, signal } from '../lib.js';
-import { opposite } from '../core/chess.js';
+import { fenOf, opposite } from '../core/chess.js';
+import { analysisEngine } from '../core/engine.js';
+import { positionsOf } from '../core/games.js';
 import { findPuzzle, loadPuzzleIndex, pickPuzzle } from '../core/puzzles.js';
 import { START_RD, updateRating } from '../core/rating.js';
+import { winPercent } from '../core/score.js';
 import { moveSound, playSound } from '../core/sound.js';
 import { patch, persistent } from '../core/store.js';
 import { tellingThemes } from '../core/themes.js';
 import { GameTree } from '../core/tree.js';
+import { requestFor } from '../ui/engine.js';
+import { coach } from './coach.js';
 
 export const RUSH_MS = 180000;
 export const RUSH_STRIKES = 3;
 const HISTORY = 300;
 const SEEN = 8000;
+const CHECK_MS = 300;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** A slip from one of the player's games as a puzzle: the opponent's last move, then the best answer. */
+function fromOwnGame(moment) {
+  const { game, decision } = moment;
+  const before = decision.ply - 1;
+  return { id: moment.id, own: moment, fen: fenOf(positionsOf(game)[before]), moves: [game.moves.split(' ')[before], decision.best], themes: [] };
+}
 
 class Puzzles {
   /** rating is undefined until the player has chosen a starting level */
@@ -26,21 +39,23 @@ class Puzzles {
   filter = persistent('puzzles.filter', { theme: '', opening: '', offset: 0, auto: false });
   #seen = persistent('puzzles.seen', []);
 
-  /** training | streak | rush | missed */
+  /** training | streak | rush | missed | own */
   mode = signal('training');
-  /** loading | intro | solve | wrong | solution | done | empty | error | idle */
+  /** loading | intro | solve | checking | wrong | solution | done | empty | error | idle */
   phase = signal('idle');
   puzzle = signal(undefined);
   tree = signal(new GameTree());
   node = signal(this.tree.value.root);
   orientation = signal('white');
-  /** What happened: { failed, hinted, hint?: 1|2, delta?, from? } */
+  /** What happened: { failed, hinted, hint?: 1|2, delta?, from?, other?: a good move that is not the listed one } */
   attempt = signal({});
   /** Square mark for the last move: { square, kind } */
   mark = signal(undefined);
   /** Streak and rush: { score, strikes, results: [], over, endsAt } */
   run = signal(undefined);
   timeLeft = signal(RUSH_MS);
+  /** Which positions from the player's own games to practise: { leak?, game? } */
+  own = signal({});
   #step = 0;
   #token = {};
 
@@ -66,6 +81,11 @@ class Puzzles {
     this.setMode('training');
   }
 
+  practiseOwn(filter = {}) {
+    this.own.value = filter;
+    this.setMode('own');
+  }
+
   setMode(mode) {
     this.mode.value = mode;
     clearInterval(this.timer);
@@ -87,13 +107,17 @@ class Puzzles {
 
   async next() {
     const token = (this.#token = {});
-    if (!this.profile.peek().rating) return void (this.phase.value = 'idle'); // the view asks for a level first
+    const own = this.mode.peek() === 'own';
+    if (!this.profile.peek().rating && !own) return void (this.phase.value = 'idle'); // the view asks for a level first
     this.phase.value = 'loading';
     this.attempt.value = {};
     this.mark.value = undefined;
     try {
       let puzzle;
-      if (this.mode.peek() === 'missed') {
+      if (own) {
+        const [moment] = coach.moments(this.own.peek());
+        puzzle = moment && fromOwnGame(moment);
+      } else if (this.mode.peek() === 'missed') {
         const [entry] = this.missed.peek();
         if (entry) puzzle = await findPuzzle(entry[0], entry[1]);
         // A puzzle that is no longer in the files cannot be retried.
@@ -158,13 +182,26 @@ class Puzzles {
     if (!played) return;
     const square = played.uci.slice(2, 4);
     // Any checkmate solves the puzzle, even if it is not the listed one.
-    if (played.uci === this.expected || played.pos.isCheckmate()) {
+    let right = played.uci === this.expected || played.pos.isCheckmate();
+    const { own } = this.puzzle.peek();
+    let other = false;
+    if (own && !right && played.uci !== own.decision.played) {
+      // Positions from real games often have more than one good move.
+      batch(() => {
+        this.node.value = played;
+        this.phase.value = 'checking';
+      });
+      moveSound(played.san);
+      right = other = await this.#isAsGood(before, played);
+      if (this.#token !== token) return;
+    }
+    if (right) {
       batch(() => {
         this.node.value = played;
         this.mark.value = { square, kind: 'good' };
-        this.attempt.value = { ...this.attempt.peek(), hint: undefined };
+        this.attempt.value = { ...this.attempt.peek(), hint: undefined, other };
       });
-      moveSound(played.san);
+      if (!other) moveSound(played.san);
       this.#step++;
       if (this.#step >= this.puzzle.peek().moves.length || played.pos.isCheckmate()) return void this.#finish();
       this.phase.value = 'intro';
@@ -194,6 +231,18 @@ class Puzzles {
     if (this.run.peek()) this.#afterRunPuzzle(false);
   }
 
+  /** Lets the engine compare a move with the best one. */
+  async #isAsGood(before, played) {
+    const best = new GameTree(before.fen);
+    const chances = async (node) => {
+      const result = await analysisEngine().search(requestFor(node, { lines: 1, limit: { movetime: CHECK_MS } }));
+      const white = winPercent(result.lines[0]?.score);
+      return before.pos.turn === 'white' ? white : 100 - white;
+    };
+    const answer = best.add(best.root, this.expected);
+    return (await chances(answer)) - (await chances(played)) < 5;
+  }
+
   #explore(uci) {
     const next = this.tree.peek().add(this.node.peek(), uci);
     if (!next) return;
@@ -221,6 +270,10 @@ class Puzzles {
       return;
     }
     const puzzle = this.puzzle.peek();
+    if (puzzle.own) {
+      this.attempt.value = { ...attempt, counted: true, failed: !solved };
+      return void coach.recordPractice(puzzle.id, solved && !attempt.hinted);
+    }
     const mode = this.mode.peek();
     const profile = this.profile.peek();
     const result = { ...attempt, counted: true, failed: !solved, from: profile.rating, delta: 0 };

@@ -1,0 +1,272 @@
+{
+ "source": "https://database.lichess.org/ (CC0), rapid games",
+ "games": 1453,
+ "start": {
+  "rating": 1450,
+  "spread": 450,
+  "doubt": 200
+ },
+ "measures": {
+  "loose": {
+   "curve": [
+    -3.8989,
+    -0.5787,
+    0.024
+   ],
+   "noise": 1.14,
+   "spread": 100
+  },
+  "trick": {
+   "curve": [
+    -3.441,
+    -0.256,
+    -0.0195
+   ],
+   "noise": 1.35,
+   "spread": 200
+  },
+  "missed": {
+   "curve": [
+    -3.8081,
+    -0.3557,
+    0.0054
+   ],
+   "noise": 1.35,
+   "spread": 300
+  },
+  "opening": {
+   "curve": [
+    0.8412,
+    -0.182,
+    -0.033
+   ],
+   "noise": 5.51,
+   "spread": 300
+  },
+  "middlegame": {
+   "curve": [
+    0.9006,
+    -0.009,
+    -0.0269
+   ],
+   "noise": 6.14,
+   "spread": 300
+  },
+  "endgame": {
+   "curve": [
+    0.6308,
+    -0.0292,
+    -0.0394
+   ],
+   "noise": 8.39,
+   "spread": 200
+  },
+  "loose.points": {
+   "curve": [
+    -0.4229,
+    -0.677,
+    0.0354
+   ],
+   "noise": 46.3,
+   "vary": 0.19
+  },
+  "trick.points": {
+   "curve": [
+    -0.0575,
+    -0.3502,
+    0.0016
+   ],
+   "noise": 53.03,
+   "vary": 0.35
+  },
+  "missed.points": {
+   "curve": [
+    -0.5199,
+    -0.4455,
+    0.0163
+   ],
+   "noise": 46.27,
+   "vary": 0.31
+  },
+  "opening.points": {
+   "curve": [
+    0.9724,
+    -0.2243,
+    -0.0289
+   ],
+   "noise": 8.99,
+   "vary": 0.2
+  },
+  "middlegame.points": {
+   "curve": [
+    1.1498,
+    -0.0253,
+    -0.0406
+   ],
+   "noise": 11.54,
+   "vary": 0.1
+  },
+  "endgame.points": {
+   "curve": [
+    0.8556,
+    -0.0568,
+    -0.0329
+   ],
+   "noise": 14.7,
+   "vary": 0.13
+  },
+  "chances": {
+   "curve": [
+    0.6408,
+    0.1957,
+    -0.0114
+   ],
+   "noise": 1.02,
+   "spread": 400
+  },
+  "mates": {
+   "curve": [
+    1.5949,
+    0.2457,
+    -0.1594
+   ],
+   "noise": 1,
+   "spread": 250
+  },
+  "threats": {
+   "curve": [
+    1.5616,
+    0.3739,
+    -0.0318
+   ],
+   "noise": 1.16,
+   "spread": 100
+  },
+  "again": {
+   "curve": [
+    -0.9703,
+    -0.2911,
+    0.0032
+   ],
+   "noise": 1,
+   "spread": 200
+  },
+  "ahead": {
+   "curve": [
+    -1.5739,
+    -0.2785,
+    0.0346
+   ],
+   "noise": 2.41,
+   "spread": 200
+  },
+  "haste": {
+   "curve": [
+    -2.1128,
+    -0.2998,
+    -0.0065
+   ],
+   "noise": 1.16,
+   "spread": 300
+  },
+  "seen.pawn": {
+   "curve": [
+    -1.4919,
+    -0.0522,
+    0.0104
+   ],
+   "noise": 1.12,
+   "spread": 400
+  },
+  "seen.knight": {
+   "curve": [
+    -1.4173,
+    0.0026,
+    0.0073
+   ],
+   "noise": 1.22,
+   "spread": 650
+  },
+  "seen.bishop": {
+   "curve": [
+    -1.4833,
+    -0.0161,
+    -0.0011
+   ],
+   "noise": 1.26,
+   "spread": 650
+  },
+  "seen.rook": {
+   "curve": [
+    -1.5793,
+    0.1304,
+    -0.037
+   ],
+   "noise": 1.15,
+   "spread": 400
+  },
+  "seen.queen": {
+   "curve": [
+    -1.2422,
+    -0.0953,
+    -0.0007
+   ],
+   "noise": 1.21,
+   "spread": 100
+  },
+  "seen.king": {
+   "curve": [
+    -3.1404,
+    0.2211,
+    0.0098
+   ],
+   "noise": 1.05,
+   "spread": 100
+  },
+  "seen.back": {
+   "curve": [
+    -2.196,
+    -0.0141,
+    0.0418
+   ],
+   "noise": 1,
+   "spread": 100
+  },
+  "seen.long": {
+   "curve": [
+    -1.6313,
+    -0.0553,
+    -0.0334
+   ],
+   "noise": 1.12,
+   "spread": 100
+  },
+  "seen.quiet": {
+   "curve": [
+    -0.65,
+    0.2913,
+    -0.0628
+   ],
+   "noise": 1.11,
+   "spread": 100
+  },
+  "seen.check": {
+   "curve": [
+    -1.2393,
+    -0.0824,
+    0.0446
+   ],
+   "noise": 1.16,
+   "spread": 400
+  },
+  "seen.capture": {
+   "curve": [
+    0.0747,
+    -0.2637,
+    0.0252
+   ],
+   "noise": 1.17,
+   "spread": 200
+  }
+ }
+}
