@@ -1,0 +1,12 @@
+.cg-wrap piece.king.white, .pc.king.white { background-image: url('chessnut/wK.svg'); }
+.cg-wrap piece.queen.white, .pc.queen.white { background-image: url('chessnut/wQ.svg'); }
+.cg-wrap piece.rook.white, .pc.rook.white { background-image: url('chessnut/wR.svg'); }
+.cg-wrap piece.bishop.white, .pc.bishop.white { background-image: url('chessnut/wB.svg'); }
+.cg-wrap piece.knight.white, .pc.knight.white { background-image: url('chessnut/wN.svg'); }
+.cg-wrap piece.pawn.white, .pc.pawn.white { background-image: url('chessnut/wP.svg'); }
+.cg-wrap piece.king.black, .pc.king.black { background-image: url('chessnut/bK.svg'); }
+.cg-wrap piece.queen.black, .pc.queen.black { background-image: url('chessnut/bQ.svg'); }
+.cg-wrap piece.rook.black, .pc.rook.black { background-image: url('chessnut/bR.svg'); }
+.cg-wrap piece.bishop.black, .pc.bishop.black { background-image: url('chessnut/bB.svg'); }
+.cg-wrap piece.knight.black, .pc.knight.black { background-image: url('chessnut/bN.svg'); }
+.cg-wrap piece.pawn.black, .pc.pawn.black { background-image: url('chessnut/bP.svg'); }

@@ -1,0 +1,12 @@
+.cg-wrap piece.king.white, .pc.king.white { background-image: url('fantasy/wK.svg'); }
+.cg-wrap piece.queen.white, .pc.queen.white { background-image: url('fantasy/wQ.svg'); }
+.cg-wrap piece.rook.white, .pc.rook.white { background-image: url('fantasy/wR.svg'); }
+.cg-wrap piece.bishop.white, .pc.bishop.white { background-image: url('fantasy/wB.svg'); }
+.cg-wrap piece.knight.white, .pc.knight.white { background-image: url('fantasy/wN.svg'); }
+.cg-wrap piece.pawn.white, .pc.pawn.white { background-image: url('fantasy/wP.svg'); }
+.cg-wrap piece.king.black, .pc.king.black { background-image: url('fantasy/bK.svg'); }
+.cg-wrap piece.queen.black, .pc.queen.black { background-image: url('fantasy/bQ.svg'); }
+.cg-wrap piece.rook.black, .pc.rook.black { background-image: url('fantasy/bR.svg'); }
+.cg-wrap piece.bishop.black, .pc.bishop.black { background-image: url('fantasy/bB.svg'); }
+.cg-wrap piece.knight.black, .pc.knight.black { background-image: url('fantasy/bN.svg'); }
+.cg-wrap piece.pawn.black, .pc.pawn.black { background-image: url('fantasy/bP.svg'); }

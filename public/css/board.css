@@ -1,0 +1,70 @@
+/* Board colours. Each theme sets the squares and the highlight inks. */
+:root {
+  --sq-light: #e6ece8;
+  --sq-dark: #6099a6;
+  --sq-last: rgb(232 172 44 / 0.5);
+  --sq-sel: rgb(232 172 44 / 0.72);
+  --sq-hint: rgb(12 34 42 / 0.3);
+}
+:root[data-board='walnut'] { --sq-light: #ecdabb; --sq-dark: #ad7e55; --sq-last: rgb(196 188 48 / 0.5); --sq-sel: rgb(150 160 40 / 0.65); }
+:root[data-board='slate'] { --sq-light: #dce2e7; --sq-dark: #7d8ea3; --sq-last: rgb(120 178 215 / 0.55); --sq-sel: rgb(80 150 200 / 0.65); }
+:root[data-board='club'] { --sq-light: #efecd6; --sq-dark: #719c65; --sq-last: rgb(236 214 60 / 0.52); --sq-sel: rgb(230 200 40 / 0.7); }
+:root[data-board='print'] { --sq-light: #fbfbf7; --sq-dark: #c3c8c6; --sq-last: rgb(226 161 43 / 0.42); --sq-sel: rgb(226 161 43 / 0.62); }
+
+.checkers, cg-board {
+  background-color: var(--sq-light);
+  background-image: conic-gradient(var(--sq-dark) 25%, var(--sq-light) 0 50%, var(--sq-dark) 0 75%, var(--sq-light) 0);
+  background-size: 25% 25%;
+}
+/* Hatched dark squares, the way chess books print them. */
+:root[data-board='print'] cg-board, .checkers.print {
+  background-image:
+    conic-gradient(transparent 25%, var(--sq-light) 0 50%, transparent 0 75%, var(--sq-light) 0),
+    repeating-linear-gradient(135deg, #59666a 0 1.1px, var(--sq-light) 1.1px 6px);
+  background-size: 25% 25%, auto;
+}
+.checkers.glaze { --sq-light: #e6ece8; --sq-dark: #6099a6; }
+.checkers.walnut { --sq-light: #ecdabb; --sq-dark: #ad7e55; }
+.checkers.slate { --sq-light: #dce2e7; --sq-dark: #7d8ea3; }
+.checkers.club { --sq-light: #efecd6; --sq-dark: #719c65; }
+.checkers.print { --sq-light: #fbfbf7; }
+
+.cg-wrap { width: 100%; height: 100%; }
+/* A little air around the pieces keeps the coordinates readable. */
+.cg-wrap piece { background-size: 93%; background-position: 50% 45%; background-repeat: no-repeat; }
+cg-container { border-radius: 4px; }
+cg-board { border-radius: 4px; overflow: hidden; }
+
+cg-board square.last-move { background-color: var(--sq-last); }
+cg-board square.selected { background-color: var(--sq-sel); }
+cg-board square.move-dest { background: radial-gradient(var(--sq-hint) 21%, transparent 23%); }
+cg-board square.oc.move-dest { background: radial-gradient(transparent 0 79%, var(--sq-hint) 81%); }
+cg-board square.move-dest:hover { background: var(--sq-sel); }
+cg-board square.premove-dest { background: radial-gradient(rgb(44 76 140 / 0.45) 21%, transparent 23%); }
+cg-board square.oc.premove-dest { background: radial-gradient(transparent 0 79%, rgb(44 76 140 / 0.4) 81%); }
+cg-board square.current-premove { background-color: rgb(44 76 140 / 0.5) !important; }
+cg-board square.check { background: radial-gradient(ellipse at center, rgb(214 32 66) 0%, rgb(190 30 60 / 0.75) 32%, rgb(176 44 73 / 0) 84%); }
+cg-board square.hint { background-color: rgb(43 122 75 / 0.55); }
+
+/* Coordinates sit inside the edge squares, in the colour of the other square. */
+.cg-wrap coords { opacity: 1; font: 600 max(9px, calc(var(--board, 400px) / 58)) / 1 var(--text); z-index: 1; }
+.cg-wrap coords.ranks { left: 3px; top: 0; width: auto; height: 100%; }
+.cg-wrap coords.files { left: 0; bottom: 0; width: 100%; height: auto; text-transform: none; }
+.cg-wrap coords.ranks coord { transform: none; padding-top: 3px; flex: 1 1 0; }
+.cg-wrap coords.files coord { text-align: right; padding: 0 4px 3px 0; flex: 1 1 0; }
+.cg-wrap coords coord:nth-child(odd) { color: var(--sq-light); }
+.cg-wrap coords coord:nth-child(even) { color: color-mix(in oklab, var(--sq-dark) 88%, black); }
+.cg-wrap.orientation-black coords coord:nth-child(odd) { color: color-mix(in oklab, var(--sq-dark) 88%, black); }
+.cg-wrap.orientation-black coords coord:nth-child(even) { color: var(--sq-light); }
+:root[data-board='print'] .cg-wrap coords coord { color: #2c3a3f !important; }
+
+.pc { display: inline-block; background-size: cover; }
+
+/* Choosing a piece when a pawn promotes. */
+.promote { position: absolute; inset: 0; z-index: 20; background: rgb(9 20 25 / 0.42); border-radius: 4px; }
+.promote button { position: absolute; width: 12.5%; height: 12.5%; border: 0; padding: 0; border-radius: 50%; background: var(--raised) center / 88% no-repeat; box-shadow: var(--shadow); transition: border-radius 0.12s; }
+.promote button:hover, .promote button:focus-visible { border-radius: 14%; background-color: var(--saffron); outline: none; }
+
+/* Small boards that only show a position. */
+.mini { aspect-ratio: 1; width: 100%; position: relative; }
+.preview { position: fixed; z-index: 50; width: 208px; height: 208px; pointer-events: none; border-radius: 6px; box-shadow: var(--shadow); background: var(--surface); }

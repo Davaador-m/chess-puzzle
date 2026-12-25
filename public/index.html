@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tabiya</title>
+<meta name="description" content="Play, solve puzzles, test openings and analyse with Stockfish. Runs on your own computer.">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="vendor/fonts/kufam-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="vendor/fonts/instrument-sans-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="vendor/chessground/chessground.base.css">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/board.css">
+<link id="piece-set" rel="stylesheet" href="assets/pieces/celtic.css">
+<script>
+  // Apply saved looks before the first paint, so the page never flashes.
+  (function () {
+    var root = document.documentElement, s = {};
+    try { s = JSON.parse(localStorage.getItem('tabiya.settings')) || {}; } catch (e) {}
+    var dark = s.theme === 'dark' || (s.theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+    root.dataset.theme = dark ? 'dark' : 'light';
+    root.dataset.board = s.board || 'glaze';
+    if (s.pieces) document.getElementById('piece-set').href = 'assets/pieces/' + s.pieces + '.css';
+  })();
+</script>
+</head>
+<body>
+<div id="app">
+  <noscript>This app needs JavaScript.</noscript>
+</div>
+<script>
+  // Opened by double-clicking this file: browsers block the engine and the data then.
+  if (location.protocol === 'file:') {
+    document.getElementById('app').innerHTML = '<p style="grid-column: 1 / -1; padding: 40px; font-size: 18px">This page cannot run by itself. ' +
+      'Double-click <b>start.bat</b> in the main folder (or run <b>npm start</b>), then open <a href="http://localhost:8064">http://localhost:8064</a>.</p>';
+  }
+</script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

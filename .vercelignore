@@ -1,0 +1,7 @@
+# The website uses the small engine. The full one would be a 99 MB download for every visitor.
+public/vendor/stockfish/stockfish-19.js
+public/vendor/stockfish/stockfish-19.wasm
+server.mjs
+start.bat
+tests
+tools

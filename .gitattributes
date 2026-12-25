@@ -1,0 +1,6 @@
+# The data files are read line by line, so line endings must stay the same everywhere.
+* text=auto eol=lf
+*.bat text eol=crlf
+*.wasm binary
+*.woff2 binary
+*.webp binary

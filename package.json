@@ -1,0 +1,16 @@
+{
+  "name": "tabiya",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A local chess room: play, puzzles, opening tests and Stockfish analysis. Runs offline.",
+  "type": "module",
+  "engines": { "node": ">=22.15" },
+  "scripts": {
+    "start": "node server.mjs --open",
+    "serve": "node server.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "data:puzzles": "node tools/build-puzzles.mjs",
+    "data:openings": "node tools/build-openings.mjs"
+  },
+  "license": "GPL-3.0-or-later"
+}
