@@ -1,21 +1,24 @@
-/* Board colours. Each theme sets the squares and the highlight inks. */
+/* Boards. Each one sets its squares, the highlight inks and the colour of the engine's arrow. */
 :root {
-  --sq-light: #e6ece8;
-  --sq-dark: #6099a6;
-  --sq-last: rgb(232 172 44 / 0.5);
-  --sq-sel: rgb(232 172 44 / 0.72);
   --sq-hint: rgb(12 34 42 / 0.3);
+  --co-light: var(--sq-light);
+  --co-dark: color-mix(in oklab, var(--sq-dark) 88%, black);
+  --arrow: #1b62b5;
+  --piece: 93%; /* a little air keeps the coordinates readable; some piece sets change it */
 }
-:root[data-board='walnut'] { --sq-light: #ecdabb; --sq-dark: #ad7e55; --sq-last: rgb(196 188 48 / 0.5); --sq-sel: rgb(150 160 40 / 0.65); }
-:root[data-board='slate'] { --sq-light: #dce2e7; --sq-dark: #7d8ea3; --sq-last: rgb(120 178 215 / 0.55); --sq-sel: rgb(80 150 200 / 0.65); }
-:root[data-board='club'] { --sq-light: #efecd6; --sq-dark: #719c65; --sq-last: rgb(236 214 60 / 0.52); --sq-sel: rgb(230 200 40 / 0.7); }
-:root[data-board='print'] { --sq-light: #fbfbf7; --sq-dark: #c3c8c6; --sq-last: rgb(226 161 43 / 0.42); --sq-sel: rgb(226 161 43 / 0.62); }
+:root[data-board='wood'], .checkers.wood { --sq-light: #ba9f7b; --sq-dark: #73533a; --sq-last: rgb(209 165 46 / 0.51); --sq-sel: rgb(226 180 50 / 0.72); --sq-hint: rgb(22 14 8 / 0.36); --co-light: #f0e2cb; --co-dark: #3a2718; }
+:root[data-board='glaze'], .checkers.glaze { --sq-light: #e6ece8; --sq-dark: #6099a6; --sq-last: rgb(232 172 44 / 0.5); --sq-sel: rgb(232 172 44 / 0.72); }
+:root[data-board='walnut'], .checkers.walnut { --sq-light: #ecdabb; --sq-dark: #ad7e55; --sq-last: rgb(196 188 48 / 0.5); --sq-sel: rgb(150 160 40 / 0.65); }
+:root[data-board='slate'], .checkers.slate { --sq-light: #dce2e7; --sq-dark: #7d8ea3; --sq-last: rgb(120 178 215 / 0.55); --sq-sel: rgb(80 150 200 / 0.65); }
+:root[data-board='club'], .checkers.club { --sq-light: #efecd6; --sq-dark: #719c65; --sq-last: rgb(236 214 60 / 0.52); --sq-sel: rgb(230 200 40 / 0.7); }
+:root[data-board='print'], .checkers.print { --sq-light: #fbfbf7; --sq-dark: #c3c8c6; --sq-last: rgb(226 161 43 / 0.42); --sq-sel: rgb(226 161 43 / 0.62); --co-light: #2c3a3f; --co-dark: #2c3a3f; }
 
 .checkers, cg-board {
   background-color: var(--sq-light);
   background-image: conic-gradient(var(--sq-dark) 25%, var(--sq-light) 0 50%, var(--sq-dark) 0 75%, var(--sq-light) 0);
   background-size: 25% 25%;
 }
+:root[data-board='wood'] cg-board, .checkers.wood { background-image: url('../assets/boards/wood.webp'); background-size: 100% 100%; }
 /* Hatched dark squares, the way chess books print them. */
 :root[data-board='print'] cg-board, .checkers.print {
   background-image:
@@ -23,15 +26,12 @@
     repeating-linear-gradient(135deg, #59666a 0 1.1px, var(--sq-light) 1.1px 6px);
   background-size: 25% 25%, auto;
 }
-.checkers.glaze { --sq-light: #e6ece8; --sq-dark: #6099a6; }
-.checkers.walnut { --sq-light: #ecdabb; --sq-dark: #ad7e55; }
-.checkers.slate { --sq-light: #dce2e7; --sq-dark: #7d8ea3; }
-.checkers.club { --sq-light: #efecd6; --sq-dark: #719c65; }
-.checkers.print { --sq-light: #fbfbf7; }
+/* Samples in the settings show four squares. */
+.checkers.sample { background-size: 100% 100%, auto; }
+.checkers.sample.wood { background-size: 400% 400%; }
 
 .cg-wrap { width: 100%; height: 100%; }
-/* A little air around the pieces keeps the coordinates readable. */
-.cg-wrap piece { background-size: 93%; background-position: 50% 45%; background-repeat: no-repeat; }
+.cg-wrap piece { background-size: var(--piece); background-position: 50% 45%; background-repeat: no-repeat; }
 cg-container { border-radius: 4px; }
 cg-board { border-radius: 4px; overflow: hidden; }
 
@@ -52,11 +52,13 @@ cg-board square.hint { background-color: rgb(43 122 75 / 0.55); }
 .cg-wrap coords.files { left: 0; bottom: 0; width: 100%; height: auto; text-transform: none; }
 .cg-wrap coords.ranks coord { transform: none; padding-top: 3px; flex: 1 1 0; }
 .cg-wrap coords.files coord { text-align: right; padding: 0 4px 3px 0; flex: 1 1 0; }
-.cg-wrap coords coord:nth-child(odd) { color: var(--sq-light); }
-.cg-wrap coords coord:nth-child(even) { color: color-mix(in oklab, var(--sq-dark) 88%, black); }
-.cg-wrap.orientation-black coords coord:nth-child(odd) { color: color-mix(in oklab, var(--sq-dark) 88%, black); }
-.cg-wrap.orientation-black coords coord:nth-child(even) { color: var(--sq-light); }
-:root[data-board='print'] .cg-wrap coords coord { color: #2c3a3f !important; }
+.cg-wrap coords coord:nth-child(odd) { color: var(--co-light); }
+.cg-wrap coords coord:nth-child(even) { color: var(--co-dark); }
+.cg-wrap.orientation-black coords coord:nth-child(odd) { color: var(--co-dark); }
+.cg-wrap.orientation-black coords coord:nth-child(even) { color: var(--co-light); }
+
+/* A light edge keeps arrows readable on both square colours. */
+.cg-wrap svg.cg-shapes { opacity: 1; filter: drop-shadow(0 0 0.8px rgb(255 255 255 / 0.95)); }
 
 .pc { display: inline-block; background-size: cover; }
 

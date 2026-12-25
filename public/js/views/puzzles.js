@@ -8,7 +8,7 @@ import { analysis } from '../state/analysis.js';
 import { RUSH_STRIKES, puzzles } from '../state/puzzles.js';
 import { go } from '../state/router.js';
 import { arrow, badge, ring } from '../ui/board.js';
-import { EnginePanel, RatingChart, useLiveEval } from '../ui/engine.js';
+import { EnginePanel, RatingChart, engineArrows, useLiveEval } from '../ui/engine.js';
 import { Button, Icon, Modal, Notice, Segmented, Switch, count, useKeys } from '../ui/parts.js';
 import { BoardColumn, Navigator } from '../ui/stage.js';
 
@@ -45,7 +45,7 @@ export function PuzzlesView() {
   const shapes = [];
   if (mark) shapes.push(badge(mark.square, mark.kind));
   if (attempt.hint && phase === 'solve') shapes.push(attempt.hint === 1 ? ring(puzzles.expected.slice(0, 2)) : arrow(puzzles.expected, 'hint'));
-  if (done && engineOn.value && live.lines[0]) shapes.unshift(arrow(live.lines[0].pv[0]));
+  if (done && engineOn.value) shapes.unshift(...engineArrows(live));
 
   const movable = phase === 'done' ? (run ? undefined : 'both') : phase === 'solve' && !run?.over ? solver : undefined;
   const nav = { first: () => puzzles.first(), prev: () => puzzles.prev(), next: () => puzzles.next1(), last: () => puzzles.last(), flip: () => puzzles.flip() };

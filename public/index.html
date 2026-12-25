@@ -11,15 +11,23 @@
 <link rel="stylesheet" href="vendor/chessground/chessground.base.css">
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/board.css">
-<link id="piece-set" rel="stylesheet" href="assets/pieces/celtic.css">
+<link id="piece-set" rel="stylesheet" href="assets/pieces/cburnett.css">
 <script>
   // Apply saved looks before the first paint, so the page never flashes.
   (function () {
     var root = document.documentElement, s = {};
     try { s = JSON.parse(localStorage.getItem('tabiya.settings')) || {}; } catch (e) {}
+    // The first version began with another board and other pieces, and with an arrow for every engine line.
+    if (s.pieces && !s.look) {
+      if (s.pieces === 'celtic') s.pieces = 'cburnett';
+      if (s.board === 'glaze') s.board = 'wood';
+      s.arrows = s.arrows === false ? 'off' : 'best';
+      s.look = 2;
+      localStorage.setItem('tabiya.settings', JSON.stringify(s));
+    }
     var dark = s.theme === 'dark' || (s.theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
     root.dataset.theme = dark ? 'dark' : 'light';
-    root.dataset.board = s.board || 'glaze';
+    root.dataset.board = s.board || 'wood';
     if (s.pieces) document.getElementById('piece-set').href = 'assets/pieces/' + s.pieces + '.css';
   })();
 </script>

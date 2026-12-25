@@ -7,13 +7,13 @@ import { settings } from '../core/store.js';
 const brush = (key, color, opacity, lineWidth) => ({ key, color, opacity, lineWidth });
 const BRUSHES = {
   // The first four are for drawing with the right mouse button.
-  green: brush('g', '#1f7a45', 0.95, 10),
-  red: brush('r', '#b02c49', 0.95, 10),
-  blue: brush('b', '#2c4c8c', 0.95, 10),
-  yellow: brush('y', '#d2911a', 0.95, 10),
-  best: brush('best', '#0d4654', 0.9, 12),
-  other: brush('other', '#0d4654', 0.5, 8),
-  hint: brush('hint', '#c47f08', 1, 12),
+  green: brush('g', '#1f7a45', 0.7, 10),
+  red: brush('r', '#b02c49', 0.7, 10),
+  blue: brush('b', '#2c4c8c', 0.7, 10),
+  yellow: brush('y', '#d2911a', 0.75, 10),
+  best: brush('best', 'var(--arrow)', 0.82, 12),
+  other: brush('other', 'var(--arrow)', 0.45, 8),
+  hint: brush('hint', '#c47f08', 0.9, 12),
 };
 const PIECES = [['q', 'queen'], ['n', 'knight'], ['r', 'rook'], ['b', 'bishop']];
 

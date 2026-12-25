@@ -4,8 +4,8 @@ import { clearAll, exportAll, importAll, isLocal, patch, settings } from '../cor
 import { playSound } from '../core/sound.js';
 import { Button, Modal, Notice, Segmented, Switch } from '../ui/parts.js';
 
-const BOARDS = [['glaze', 'Glaze'], ['walnut', 'Walnut'], ['slate', 'Slate'], ['club', 'Club'], ['print', 'Print']];
-export const PIECE_SETS = [['celtic', 'Celtic'], ['cburnett', 'Classic'], ['merida', 'Merida'], ['chessnut', 'Chessnut'], ['mpchess', 'Modern'], ['fantasy', 'Fantasy'], ['spatial', 'Spatial'], ['rhosgfx', 'Cartoon']];
+const BOARDS = [['wood', 'Wood'], ['walnut', 'Walnut'], ['glaze', 'Glaze'], ['slate', 'Slate'], ['club', 'Club'], ['print', 'Print']];
+export const PIECE_SETS = [['cburnett', 'Classic'], ['merida', 'Merida'], ['celtic', 'Celtic'], ['chessnut', 'Chessnut'], ['mpchess', 'Modern'], ['fantasy', 'Fantasy'], ['spatial', 'Spatial'], ['rhosgfx', 'Cartoon']];
 
 export function SettingsDialog({ onClose }) {
   const s = settings.value;
@@ -36,7 +36,7 @@ export function SettingsDialog({ onClose }) {
           <${Segmented} label="Appearance" value=${s.theme} onChange=${(theme) => set({ theme })} options=${[['system', 'Same as system'], ['light', 'Light'], ['dark', 'Dark']]} /></div>
         <div class="field"><span class="label">Board</span>
           <div class="swatches" role="radiogroup" aria-label="Board">${BOARDS.map(([id, name]) => html`
-            <button type="button" role="radio" key=${id} aria-checked=${s.board === id} onClick=${() => set({ board: id })}><span class=${`sample checkers ${id}`} style="background-size: 100% 100%, auto"></span>${name}</button>`)}</div></div>
+            <button type="button" role="radio" key=${id} aria-checked=${s.board === id} onClick=${() => set({ board: id })}><span class=${`sample checkers ${id}`}></span>${name}</button>`)}</div></div>
         <div class="field"><span class="label">Pieces</span>
           <div class="swatches" role="radiogroup" aria-label="Pieces">${PIECE_SETS.map(([id, name]) => html`
             <button type="button" role="radio" key=${id} aria-checked=${s.pieces === id} onClick=${() => set({ pieces: id })}>
@@ -45,8 +45,9 @@ export function SettingsDialog({ onClose }) {
           <${Switch} checked=${s.sound} onChange=${(sound) => { set({ sound }); if (sound) playSound('move'); }}>Sounds</${Switch}>
           <${Switch} checked=${s.coordinates} onChange=${(coordinates) => set({ coordinates })}>Coordinates</${Switch}>
           <${Switch} checked=${s.animation} onChange=${(animation) => set({ animation })}>Slide the pieces</${Switch}>
-          <${Switch} checked=${s.arrows} onChange=${(arrows) => set({ arrows })}>Arrows for the engine's moves</${Switch}>
         </div>
+        <div class="field"><span class="label">Arrows on the board</span>
+          <${Segmented} label="Arrows on the board" value=${s.arrows} onChange=${(arrows) => set({ arrows })} options=${[['best', 'Best move only'], ['all', 'Three best moves'], ['off', 'None']]} /></div>
         <div class="field"><span class="label">Engine</span>
           ${!canUseThreads()
             ? html`<${Notice} kind="tip" title="Running in slow mode">The engine can use only one processor core here. Start the app with “npm start” or start.bat and open http://localhost:8064 to use them all.</${Notice}>`

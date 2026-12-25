@@ -23,7 +23,7 @@ Tested in Chrome and Edge. There is nothing to install or build with npm. Openin
 
 **Analysis.** Stockfish 19 with up to 5 lines, arrows and an evaluation bar. Open a PGN or a position (FEN), add side lines, and let it review a whole game: accuracy, mistakes and a graph.
 
-**Settings.** Light and dark, 5 boards, 8 piece sets, sounds, engine size and speed.
+**Settings.** Light and dark, 6 boards, 8 piece sets, sounds, arrows, engine size and speed.
 
 Keys: `←` `→` step through moves, `↑` `↓` jump to the start or end, `F` flips the board. In puzzles, `Space` is the next puzzle and `H` a hint.
 

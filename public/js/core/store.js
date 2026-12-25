@@ -62,8 +62,9 @@ export function clearAll() {
 /** Settings shared by every view. */
 export const settings = persistent('settings', {
   theme: 'system', // system | light | dark
-  board: 'glaze',
-  pieces: 'celtic',
+  look: 2, // see index.html
+  board: 'wood',
+  pieces: 'cburnett',
   coordinates: true,
   animation: true,
   sound: true,
@@ -71,5 +72,5 @@ export const settings = persistent('settings', {
   threads: 0, // 0 = automatic
   hash: 128,
   lines: 3,
-  arrows: true,
+  arrows: 'best', // best | all | off
 });

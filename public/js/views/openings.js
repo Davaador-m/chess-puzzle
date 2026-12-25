@@ -2,7 +2,6 @@ import { html, useCallback, useEffect, useMemo, useState } from '../lib.js';
 import { library, lineText, openingOf, searchOpenings, shortName, tailText } from '../core/openings.js';
 import { countPuzzles, loadPuzzleIndex, puzzleIndex } from '../core/puzzles.js';
 import { scoreValue } from '../core/score.js';
-import { settings } from '../core/store.js';
 import { MAX_LEVEL, canTest, mastery, masteryOf, movesFor, progressOf } from '../core/trainer.js';
 import { analysis } from '../state/analysis.js';
 import { openings } from '../state/openings.js';
@@ -11,7 +10,7 @@ import { puzzles } from '../state/puzzles.js';
 import { go } from '../state/router.js';
 import { BookCredit, BookTable, useBook } from '../ui/book.js';
 import { arrow, badge, ring } from '../ui/board.js';
-import { EnginePanel, useLiveEval } from '../ui/engine.js';
+import { EnginePanel, engineArrows, useLiveEval } from '../ui/engine.js';
 import { ScoreSheet } from '../ui/moves.js';
 import { Button, Icon, Notice, ScoreChip, Segmented, Tile, WdlBar, count, short, starPoints } from '../ui/parts.js';
 import { BoardColumn, Navigator } from '../ui/stage.js';
@@ -39,8 +38,8 @@ export function OpeningsView() {
       const uci = test.expectedUci();
       shapes.push(test.help.value === 1 ? ring(uci.slice(0, 2)) : arrow(uci, 'hint'));
     }
-  } else if (enabled && settings.value.arrows && live.lines[0]) {
-    live.lines.slice(0, 3).forEach((l, i) => shapes.unshift(arrow(l.pv[0], i ? 'other' : 'best')));
+  } else if (enabled) {
+    shapes.push(...engineArrows(live));
   }
   const pick = useCallback(() => setShowList(false), []); // stable, so the long list is not redrawn with every engine update
   const testing = test && test.phase.value !== 'finished';

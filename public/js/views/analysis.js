@@ -1,14 +1,13 @@
 import { html, useRef, useSignal, useState } from '../lib.js';
 import { INITIAL_FEN, fenOf, sanOf } from '../core/chess.js';
 import { openingOf } from '../core/openings.js';
-import { settings } from '../core/store.js';
 import { GameTree } from '../core/tree.js';
 import { analysis, verdictOf } from '../state/analysis.js';
 import { play } from '../state/play.js';
 import { go } from '../state/router.js';
 import { BookCredit, BookTable, useBook } from '../ui/book.js';
-import { arrow, badge } from '../ui/board.js';
-import { EnginePanel, EvalGraph, useLiveEval } from '../ui/engine.js';
+import { badge } from '../ui/board.js';
+import { EnginePanel, EvalGraph, engineArrows, useLiveEval } from '../ui/engine.js';
 import { ScoreSheet } from '../ui/moves.js';
 import { Button, Modal, Notice, Segmented, copyText, toast } from '../ui/parts.js';
 import { BoardColumn, Navigator } from '../ui/stage.js';
@@ -30,10 +29,7 @@ export function AnalysisView() {
   const { White, Black, Result } = tree.headers;
   const names = White && White !== '?' ? `${White} – ${Black}${Result && Result !== '*' ? `  ${Result}` : ''}` : undefined;
 
-  const shapes = [];
-  if (enabled && settings.value.arrows && !live.over) {
-    live.lines.slice(0, 3).forEach((l, i) => shapes.unshift(arrow(l.pv[0], i ? 'other' : 'best')));
-  }
+  const shapes = enabled ? engineArrows(live) : [];
   if (verdict && ['blunder', 'mistake', 'inaccuracy'].includes(verdict.kind)) shapes.push(badge(node.uci.slice(2, 4), verdict.kind));
 
   return html`

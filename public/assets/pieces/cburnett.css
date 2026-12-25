@@ -1,3 +1,4 @@
+:root { --piece: 100%; } /* these drawings bring their own margin */
 .cg-wrap piece.king.white, .pc.king.white { background-image: url('cburnett/wK.svg'); }
 .cg-wrap piece.queen.white, .pc.queen.white { background-image: url('cburnett/wQ.svg'); }
 .cg-wrap piece.rook.white, .pc.rook.white { background-image: url('cburnett/wR.svg'); }

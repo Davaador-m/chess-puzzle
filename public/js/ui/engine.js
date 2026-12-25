@@ -6,7 +6,7 @@ import { JUDGEMENTS } from '../core/review.js';
 import { describeScore, formatScore, winPercent } from '../core/score.js';
 import { settings } from '../core/store.js';
 import { pathTo, rootOf } from '../core/tree.js';
-import { MiniBoard } from './board.js';
+import { MiniBoard, arrow } from './board.js';
 import { ScoreChip, Switch } from './parts.js';
 
 const EMPTY = { lines: [], depth: 0 };
@@ -77,6 +77,13 @@ export function useLiveEval(node, enabled, lines = settings.value.lines) {
 
   const value = state.value;
   return { ...value, score: value.over ?? value.lines[0]?.score, goDeeper: () => (deeper.value = true), isDeeper: deeper.value };
+}
+
+/** What the engine would play. One arrow, unless the user asks for more: several at once are hard to read. */
+export function engineArrows(live) {
+  const { arrows } = settings.value;
+  if (arrows === 'off' || live.over) return [];
+  return live.lines.slice(0, arrows === 'all' ? 3 : 1).map((l, i) => arrow(l.pv[0], i ? 'other' : 'best')).reverse();
 }
 
 export function EvalBar({ score, orientation }) {
